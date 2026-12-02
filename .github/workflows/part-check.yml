@@ -1,0 +1,29 @@
+name: Parts check
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print what would change, write nothing"
+        type: boolean
+        default: false
+
+concurrency:
+  group: parts-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python check_parts.py ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          SMARTSHEET_TOKEN: ${{ secrets.SMARTSHEET_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
